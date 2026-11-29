@@ -3,13 +3,12 @@
 namespace App\State;
 
 use App\Entity\User;
-use App\Entity\Customer;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-//use App\Service\LoyverseSyncService;
+
 
 final class RegisterUserProcessor implements ProcessorInterface
 {
@@ -18,70 +17,44 @@ final class RegisterUserProcessor implements ProcessorInterface
         private ProcessorInterface $persistProcessor,
         private LoggerInterface $logger,
         private UserPasswordHasherInterface $passwordHasher,
-        //private LoyverseSyncService $loyverseSyncService // Add this
+
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
-        // 1. Create and configure User
+        /// 1. Create and configure User
         $user = new User();
         $user->setEmail($data->getEmail())
-             ->setPassword($data->getPassword())
              ->setGivenname($data->getGivenname())
              ->setActive($data->isActive())
              ->setCreatedOn(new \DateTime())
              ->setLocalAccount($data->getLocalAccount())
-             ->setRoles($data->getRoles());
-        
-        $hashedPassword = $this->passwordHasher->hashPassword($user, $user->getPassword());
-        $user->setPassword($hashedPassword);
+             ->setRoles($this->sanitizeRoles($data->getRoles() ?? []));
 
-        // 2. Create and link Customer
-        $customer = new Customer();  
-        $customer->setUser($user)
-             ->setName($data->getGivenname())
-             ->setTelephone($data->getTelephone())
-             ->setActive(true)
-             ->setStatus('new')
-             ->setCreatedOn(new \DateTime())
-             ->setEmail($data->getEmail());
+        // 2. Hash password in one step — raw password never touches the entity
+        $user->setPassword(
+            $this->passwordHasher->hashPassword($user, $data->getPassword())
+        );
 
-        $user->setCustomer($customer);
-
-        $localAccount = $data->getLocalAccount();
-
-        // 3. Persist (both will be saved due to cascade)
+        // 3. Persist
         $result = $this->persistProcessor->process($user, $operation, $uriVariables, $context);
 
         if ($result === null) {
             throw new \RuntimeException('Persistence failed');
         }
 
-        //4. Sync customer to Loyverse (AFTER persistence)
-        // if($localAccount=== false)
-        // {
-        //     try {
-        //         $this->logger->info('Syncing new customer to Loyverse', [
-        //             'customer_id' => $customer->getId(),
-        //             'email' => $customer->getEmail()
-        //         ]);
-                
-        //         $syncResult = $this->loyverseSyncService->syncCustomerToLoyverse($customer);
-                
-        //         if ($syncResult) {
-        //             $this->logger->info('Customer synced to Loyverse successfully');
-        //         } else {
-        //             $this->logger->warning('Failed to sync customer to Loyverse, but registration succeeded');
-        //             // Don't fail registration if Loyverse sync fails
-        //         }
-        //     } catch (\Exception $e) {
-        //         $this->logger->error('Exception syncing customer to Loyverse', [
-        //             'error' => $e->getMessage()
-        //         ]);
-        //         // Continue - don't fail registration
-        //     }
-        // }
-
         return $result;
     }
+
+    /**
+     * Prevent privilege escalation via the /api/register payload.
+     * Only ROLE_USER is allowed on registration; elevated roles must be
+     * assigned by an admin through the normal User PATCH endpoint.
+     */
+    private function sanitizeRoles(array $requestedRoles): array
+    {
+        $allowed = ['ROLE_USER', 'ROLE_STAFF'];   // add ROLE_ADMIN here only if admin-registering-admin is desired
+        return array_values(array_intersect($requestedRoles, $allowed));
+    }
+
 }

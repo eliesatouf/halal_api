@@ -37,7 +37,3 @@ framework:
             doctrine.system_cache_pool:
                 adapter: cache.adapter.apcu
                 default_lifetime: 86400 # 24 hours
-
-            homepage.cache:
-                adapter: cache.adapter.apcu
-                default_lifetime: 300

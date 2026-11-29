@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Dear {{ inquiry.name }},</p>
+
+    <p>Thank you for reaching out to the Makati Halal Expo 2026. We have received your inquiry and our team will get back to you within 2 business days.</p>
+
+    <p><strong>Your submission:</strong></p>
+    <ul>
+        <li><strong>Type:</strong> {{ inquiry.type }}</li>
+        <li><strong>Organization:</strong> {{ inquiry.organization ?? '—' }}</li>
+        <li><strong>Message:</strong></li>
+    </ul>
+    <blockquote style="border-left:3px solid #ddd;padding-left:1em;color:#444;">
+        {{ inquiry.message|nl2br }}
+    </blockquote>
+
+    <p>If your matter is urgent, reply to this email or contact us at hello@makatihalalexpo.ph.</p>
+
+    <p>Warm regards,<br>
+    The Makati Halal Expo Team</p>
+</body>
+</html>

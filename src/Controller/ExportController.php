@@ -133,4 +133,88 @@ class ExportController extends AbstractController
 
         return $response;
     }
+
+    #[Route('/partners.csv', name: 'export_partners_csv', methods: ['GET'])]
+    public function partnersCsv(Request $request, PartnerRepository $partners): StreamedResponse
+    {
+        $status = $request->query->get('status');
+        $type = $request->query->get('type');
+        $tier = $request->query->get('tier');
+
+        $qb = $partners->createQueryBuilder('p')->orderBy('p.createdOn', 'DESC');
+        if ($status) $qb->andWhere('p.status = :s')->setParameter('s', $status);
+        if ($type) $qb->andWhere('p.type = :t')->setParameter('t', $type);
+        if ($tier) $qb->andWhere('p.tier = :ti')->setParameter('ti', $tier);
+
+        $rows = $qb->getQuery()->getResult();
+
+        $headers = [
+            'ID', 'Created', 'Organization', 'Contact Name', 'Contact Email', 'Phone',
+            'Website', 'Type', 'Tier', 'Status', 'Logo Permission', 'Assigned To', 'Description',
+        ];
+
+        return $this->streamCsv('partners-' . date('Y-m-d') . '.csv', $headers, $rows, function ($p) {
+            return [
+                $p->getId(),
+                $p->getCreatedOn()?->format('Y-m-d H:i'),
+                $p->getOrganization(),
+                $p->getContactName(),
+                $p->getContactEmail(),
+                $p->getPhone() ?? '',
+                $p->getWebsite() ?? '',
+                $p->getType(),
+                $p->getTier(),
+                $p->getStatus(),
+                $p->isLogoPermission() ? 'Yes' : 'No',
+                $p->getAssignedTo()
+                    ? (trim(($p->getAssignedTo()->getGivenName() ?? '') . ' ' . ($p->getAssignedTo()->getFamilyName() ?? '')) ?: $p->getAssignedTo()->getEmail())
+                    : '',
+                $p->getDescription() ?? '',
+            ];
+        });
+    }
+
+    #[Route('/directory.csv', name: 'export_directory_csv', methods: ['GET'])]
+    public function directoryCsv(Request $request, \App\Repository\DirectoryEntryRepository $directory): StreamedResponse
+    {
+        $category = $request->query->get('category');
+        $halalStatus = $request->query->get('halalStatus');
+        $published = $request->query->get('published');
+
+        $qb = $directory->createQueryBuilder('d')->orderBy('d.name', 'ASC');
+        if ($category) $qb->andWhere('d.category = :c')->setParameter('c', $category);
+        if ($halalStatus) $qb->andWhere('d.halalStatus = :h')->setParameter('h', $halalStatus);
+        if ($published !== null && $published !== '') {
+            $qb->andWhere('d.published = :p')->setParameter('p', filter_var($published, FILTER_VALIDATE_BOOLEAN));
+        }
+
+        $rows = $qb->getQuery()->getResult();
+
+        $headers = [
+            'ID', 'Name', 'Category', 'Halal Status', 'Address', 'City', 'Country',
+            'Phone', 'Email', 'Website', 'Certifier', 'Certificate No', 'Published', 'Featured',
+            'Facilities', 'Description',
+        ];
+
+        return $this->streamCsv('directory-' . date('Y-m-d') . '.csv', $headers, $rows, function ($d) {
+            return [
+                $d->getId(),
+                $d->getName(),
+                $d->getCategory(),
+                $d->getHalalStatus(),
+                $d->getAddress(),
+                $d->getCity(),
+                $d->getCountry(),
+                $d->getPhone() ?? '',
+                $d->getEmail() ?? '',
+                $d->getWebsite() ?? '',
+                $d->getCertifier() ?? '',
+                $d->getCertificateNumber() ?? '',
+                $d->isPublished() ? 'Yes' : 'No',
+                $d->isFeatured() ? 'Yes' : 'No',
+                implode('; ', $d->getFacilities() ?? []),
+                $d->getDescription() ?? '',
+            ];
+        });
+    }
 }

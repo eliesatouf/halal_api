@@ -23,6 +23,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use DH\Auditor\User\UserInterface as AuditorUserInterface;
 use DH\Auditor\User\UserProviderInterface;
+use App\State\UserMeProvider;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
@@ -31,6 +32,12 @@ use DH\Auditor\User\UserProviderInterface;
 #[ApiResource(
 normalizationContext: ['groups' => ['user:read']],
     operations: [
+        new Get(
+            uriTemplate: '/me',
+            provider: UserMeProvider::class,
+            normalizationContext: ['groups' => ['user:read']],
+            security: 'is_granted("ROLE_USER")'
+        ),
         new GetCollection(
             normalizationContext: ['groups' => ['user:list']],
             security: 'is_granted("ROLE_ADMIN")'),
@@ -154,8 +161,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read','user:write','user:list'])]
     private ?bool $active = null;
 
-    #[ORM\OneToOne(inversedBy: 'user', cascade: ['persist', 'remove'])]
-    private ?Customer $customer = null;
 
     #[ORM\Column(nullable: true)]
     #[Groups(['user:read','user:list'])]
@@ -292,17 +297,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getCustomer(): ?Customer
-    {
-        return $this->customer;
-    }
-
-    public function setCustomer(?Customer $customer): static
-    {
-        $this->customer = $customer;
-
-        return $this;
-    }
 
     public function getCreatedOn(): ?\DateTime
     {

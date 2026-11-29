@@ -1,4 +1,5 @@
 <?php
+// src/State/UserMeProvider.php
 namespace App\State;
 
 use App\Entity\User;

@@ -158,4 +158,38 @@ class DashboardStatsService
         usort($events, fn($a, $b) => strcmp($b['at'] ?? '', $a['at'] ?? ''));
         return array_slice($events, 0, 15);
     }
+
+    private function partnerStats(): array
+    {
+        $conn = $this->em->getConnection();
+
+        $total = (int) $conn->fetchOne('SELECT COUNT(*) FROM partner');
+
+        $byStatus = array_map('intval', $conn->fetchAllKeyValue(
+            'SELECT status, COUNT(*) FROM partner GROUP BY status'
+        ));
+        $byTier = array_map('intval', $conn->fetchAllKeyValue(
+            'SELECT tier, COUNT(*) FROM partner GROUP BY tier'
+        ));
+        $byType = array_map('intval', $conn->fetchAllKeyValue(
+            'SELECT type, COUNT(*) FROM partner GROUP BY type'
+        ));
+
+        return [
+            'total' => $total,
+            'byStatus' => [
+                'prospect' => $byStatus['prospect'] ?? 0,
+                'confirmed' => $byStatus['confirmed'] ?? 0,
+                'declined' => $byStatus['declined'] ?? 0,
+            ],
+            'byTier' => [
+                'strategic' => $byTier['strategic'] ?? 0,
+                'supporting' => $byTier['supporting'] ?? 0,
+            ],
+            'byType' => $byType,
+            'confirmedCount' => $byStatus['confirmed'] ?? 0,
+            'strategicCount' => $byTier['strategic'] ?? 0,
+        ];
+    }
+
 }

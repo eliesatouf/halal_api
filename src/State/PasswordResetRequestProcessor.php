@@ -7,111 +7,90 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Entity\PasswordResetRequest;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\Mime\Address;
-use Psr\Log\LoggerInterface;
+use App\Service\EmailService;
 use App\Service\SettingsService;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class PasswordResetRequestProcessor implements ProcessorInterface
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly MailerInterface $mailer,
+        private readonly EmailService $emailService,
         private readonly LoggerInterface $logger,
-        private readonly SettingsService $settingsService
-    ) {
-    }
+        private readonly SettingsService $settingsService,
+    ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
-        $this->logger->info('=== PROCESSOR START ===');
-
         if (!$data instanceof PasswordResetRequest) {
             throw new \InvalidArgumentException('Expected PasswordResetRequest');
         }
 
         $email = $data->getEmail();
-        $this->logger->info('Email from request: ' . $email);
 
-        // 1. Check if user exists
+        // Same response whether the user exists or not (no enumeration)
+        $safeResponse = new JsonResponse([
+            'success' => true,
+            'message' => 'If the email exists, a reset link has been sent',
+        ], 201);
+
         $user = $this->entityManager->getRepository(User::class)
             ->findOneBy(['email' => $email]);
 
         if (!$user) {
-            $this->logger->info('User not found');
-            return new JsonResponse([
-                'success' => true,
-                'message' => 'If the email exists, a reset link has been sent'
-            ], 201);
+            $this->logger->info('Password reset requested for non-existent email', ['email' => $email]);
+            return $safeResponse;
         }
 
-        $this->logger->info('User found: ' . $user->getEmail());
+        // 1. Send the email FIRST — if it fails, no orphan token is created
+        try {
+            $frontendUrl = $this->settingsService->get('FRONTEND_URL');
+            if (!$frontendUrl) {
+                throw new \RuntimeException('FRONTEND_URL setting is missing');
+            }
 
-        // 2. Save token to DB
+            $resetUrl = rtrim($frontendUrl, '/') . '/reset-password?token=' . $data->getToken();
+            $appName = $this->settingsService->get('APP_NAME') ?? 'Makati Halal Expo 2026';
+
+            $this->emailService->sendMail(
+                $user->getEmail(),
+                'Password Reset Request — ' . $appName,
+                'email/password_reset.html.twig',
+                [
+                    'user' => $user,
+                    'resetToken' => $data->getToken(),
+                    'resetUrl' => $resetUrl,
+                    'expiresAt' => $data->getExpiresAt(),
+                    'appName' => $appName,
+                ]
+            );
+        } catch (\Throwable $e) {
+            $this->logger->error('Password reset email send failed', [
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Failed to send reset email. Please try again.',
+            ], 500);
+        }
+
+        // 2. Invalidate any prior unused tokens for this email (only latest should work)
+        $this->entityManager->createQueryBuilder()
+            ->update(PasswordResetRequest::class, 'r')
+            ->set('r.isUsed', true)
+            ->where('r.email = :email')
+            ->andWhere('r.isUsed = false')
+            ->setParameter('email', $email)
+            ->getQuery()
+            ->execute();
+
+        // 3. Persist the new token
         $this->entityManager->persist($data);
         $this->entityManager->flush();
 
-        $token = $data->getToken();
-        $this->logger->info('Token saved: ' . $token);
-        $this->logger->info('Entity ID: ' . $data->getId());
-
-        // 3. Send email WITH TEMPLATE
-        try {
-            $frontendUrl = $this->settingsService->get('FRONTEND_URL', 'https://www.sandyscup.com');
-            $resetUrl = $frontendUrl . '/reset-password?token=' . $token;
-
-            $senderEmail = $this->settingsService->get('PASSWORD_RESET') ?? ($this->settingsService->get('INFO_EMAIL'));
-            $senderName = $this->settingsService->get('APP_NAME');
-
-            // $this->logger->info('Attempting to send email to: ' . $user->getEmail());
-            // $this->logger->info('Sender: ' . $senderEmail);
-            // $this->logger->info('Reset URL: ' . $resetUrl);
-            // $this->logger->info('Template: email/password_reset.html.twig');
-
-            // Check if template exists
-            $templatePath = __DIR__ . '/../../templates/email/password_reset.html.twig';
-            if (!file_exists($templatePath)) {
-                $this->logger->warning('Template not found: ' . $templatePath);
-                // Fall back to simple email
-                $email = (new \Symfony\Component\Mime\Email())
-                    ->from($senderEmail)
-                    ->to($user->getEmail())
-                    ->subject('Password Reset Request - ' . ($this->settingsService->get('APP_NAME')))
-                    ->text('Reset your password: ' . $resetUrl)
-                    ->html('<p>Reset your password: <a href="' . $resetUrl . '">' . $resetUrl . '</a></p>');
-            } else {
-                // Use template
-                $email = (new TemplatedEmail())
-                    ->from(new Address($senderEmail, $senderName))
-                    ->to($user->getEmail())
-                    ->subject('Password Reset Request - ' . ($this->settingsService->get('APP_NAME')))
-                    ->htmlTemplate('email/password_reset.html.twig')
-                    ->context([
-                        'user' => $user,
-                        'resetToken' => $token,
-                        'resetUrl' => $resetUrl,
-                        'expiresAt' => $data->getExpiresAt(),
-                        'appName' => $this->settingsService->get('APP_NAME')
-                    ]);
-            }
-
-            $this->mailer->send($email);
-            $this->logger->info('✅ EMAIL WITH TEMPLATE SENT SUCCESSFULLY');
-
-        } catch (\Exception $e) {
-            $this->logger->error('❌ EMAIL FAILED: ' . $e->getMessage());
-            $this->logger->error('Trace: ' . $e->getTraceAsString());
-        }
-
-        $this->logger->info('=== PROCESSOR END ===');
-
-        return new JsonResponse([
-            'success' => true,
-            'message' => 'If the email exists, a reset link has been sent',
-            'email' => $email
-        ], 201);
+        return $safeResponse;
     }
 }

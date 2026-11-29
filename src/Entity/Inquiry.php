@@ -16,12 +16,13 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use App\State\ConvertInquiryToExhibitorProcessor;
+use App\State\ConvertInquiryToPartnerProcessor;
 
 #[ApiResource(
     operations: [
         // Public: form submission — no auth
         new Post(
-            uriTemplate: '/inquiries',
+            uriTemplate: '/public/inquiries',
             denormalizationContext: ['groups' => ['inquiry:create']],
             normalizationContext: ['groups' => ['inquiry:read']],
             security: 'true',
@@ -51,6 +52,15 @@ use App\State\ConvertInquiryToExhibitorProcessor;
             output: Exhibitor::class,
             processor: ConvertInquiryToExhibitorProcessor::class,
             normalizationContext: ['groups' => ['exhibitor:read']],
+            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")',
+        ),
+        // Convert inquiry → partner
+        new Post(
+            uriTemplate: '/inquiries/{id}/convert-to-partner',
+            input: false,
+            output: Partner::class,
+            processor: ConvertInquiryToPartnerProcessor::class,
+            normalizationContext: ['groups' => ['partner:read']],
             security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")',
         ),
     ]

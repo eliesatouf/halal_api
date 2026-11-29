@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Hi {{ staff.givenName|default(staff.email) }},</p>
+
+    <p>You have been assigned a new inquiry from the Makati Halal Expo 2026 website.</p>
+
+    <p><strong>Inquiry details:</strong></p>
+    <ul>
+        <li><strong>From:</strong> {{ inquiry.name }} &lt;{{ inquiry.email }}&gt;</li>
+        <li><strong>Organization:</strong> {{ inquiry.organization ?? '—' }}</li>
+        <li><strong>Type:</strong> {{ inquiry.type }}</li>
+        <li><strong>Message:</strong></li>
+    </ul>
+    <blockquote style="border-left:3px solid #ddd;padding-left:1em;color:#444;">
+        {{ inquiry.message|nl2br }}
+    </blockquote>
+
+    <p>View in the admin: <a href="https://pccimakatihalalexpo.getdigitalph.com/inquiries/{{ inquiry.id }}">Open inquiry</a></p>
+</body>
+</html>

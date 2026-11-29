@@ -4,7 +4,6 @@
 namespace App\Service;
 
 use App\Entity\User;
-use App\Entity\Customer;
 use Doctrine\ORM\EntityManagerInterface;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use League\OAuth2\Client\Provider\GoogleUser;
@@ -18,28 +17,11 @@ class GoogleService
         private UserPasswordHasherInterface $passwordHasher
     ) {}
 
-    private function debugLog(string $message, array $context = []): void
-    {
-        $logDir = __DIR__ . '/../../var/log/';
-        $logFile = $logDir . 'google_debug.log';
-        
-        // Create log directory if it doesn't exist
-        if (!is_dir($logDir)) {
-            mkdir($logDir, 0777, true);
-        }
-        
-        $timestamp = date('Y-m-d H:i:s');
-        $contextStr = !empty($context) ? json_encode($context) : '';
-        $logMessage = "[{$timestamp}] {$message} {$contextStr}" . PHP_EOL;
-        
-        file_put_contents($logFile, $logMessage, FILE_APPEND | LOCK_EX);
-    }
-
     public function findOrCreateUserFromGoogle(GoogleUser $googleUser): User
     {
         $email = $googleUser->getEmail();
         $googleId = $googleUser->getId();
-        
+
         if (!$email) {
             throw new \Exception('Google account does not have an email address.');
         }
@@ -50,6 +32,7 @@ class GoogleService
 
         if ($existingUser) {
             $this->updateUserFromGoogle($existingUser, $googleUser);
+            $this->entityManager->flush();
             return $existingUser;
         }
 
@@ -65,9 +48,8 @@ class GoogleService
             return $existingUser;
         }
 
-        //Create new user
+        // Create new user
         return $this->createUserFromGoogle($googleUser);
-        //return $user;
     }
 
     private function updateUserFromGoogle(User $user, GoogleUser $googleUser): void
@@ -78,16 +60,10 @@ class GoogleService
         if (!$user->getFamilyName() && $googleUser->getLastName()) {
             $user->setFamilyName($googleUser->getLastName());
         }
-        
-        // Update customer name if different
-        if ($user->getCustomer() && $user->getCustomer()->getName() !== $user->getGivenName()) {
-            $user->getCustomer()->setName($user->getGivenName());
-        }
     }
 
     private function createUserFromGoogle(GoogleUser $googleUser): User
     {
-    
         $user = new User();
         $user->setEmail($googleUser->getEmail());
         $user->setGivenName($googleUser->getFirstName() ?? $googleUser->getName());
@@ -107,31 +83,9 @@ class GoogleService
         $randomPassword = bin2hex(random_bytes(16));
         $hashedPassword = $this->passwordHasher->hashPassword($user, $randomPassword);
         $user->setPassword($hashedPassword);
- 
-        $customer = new Customer();
-        $customer->setEmail($googleUser->getEmail());
-        $customer->setName($googleUser->getFirstName() ?? $googleUser->getName());
-        $customer->setActive(true);
-        $customer->setStatus('new');
-        $customer->setCreatedOn(new \DateTime());
-        $customer->setAddress('#NA');
 
-        $user->setCustomer($customer);
-        $customer->setUser($user);
-
-       // $this->debugLog("💾 Starting database transaction");
-
-        try {
-            $this->entityManager->persist($user);
-            
-            $this->entityManager->persist($customer);
-            
-            $this->entityManager->flush();
-            $userId = $user->getId()->toString();
-            
-        } catch (\Exception $e) {
-            throw $e;
-        }
+        $this->entityManager->persist($user);
+        $this->entityManager->flush();
 
         return $user;
     }

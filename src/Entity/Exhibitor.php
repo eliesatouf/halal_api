@@ -19,6 +19,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new GetCollection(
+            uriTemplate: '/public/exhibitors',
+            normalizationContext: ['groups' => ['exhibitor:public']],
+            security: 'true',
+        ),
+        new GetCollection(
             normalizationContext: ['groups' => ['exhibitor:list', 'user:list']],
             security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
         ),
@@ -88,7 +93,7 @@ class Exhibitor
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:list', 'exhibitor:update'])]
+    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:list', 'exhibitor:update', 'exhibitor:public'])]
     #[Assert\NotBlank(groups: ['exhibitor:create'])]
     #[Assert\Length(max: 255)]
     private ?string $organization = null;
@@ -110,11 +115,11 @@ class Exhibitor
     private ?string $phone = null;
 
     #[ORM\Column(length: 500, nullable: true)]
-    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:update'])]
+    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:update', 'exhibitor:public'])]
     private ?string $website = null;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:list', 'exhibitor:update'])]
+    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:list', 'exhibitor:update', 'exhibitor:public'])]
     #[Assert\NotBlank(groups: ['exhibitor:create'])]
     #[Assert\Choice(choices: [
         self::CATEGORY_EMBASSY, self::CATEGORY_HOTEL, self::CATEGORY_AIRLINE,
@@ -124,7 +129,7 @@ class Exhibitor
     private ?string $category = null;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:list', 'exhibitor:update'])]
+    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:list', 'exhibitor:update', 'exhibitor:public'])]
     #[Assert\Choice(choices: [self::TIER_EXHIBITOR, self::TIER_PARTNER, self::TIER_SPONSOR])]
     private string $packageTier = self::TIER_EXHIBITOR;
 
@@ -145,7 +150,7 @@ class Exhibitor
     private string $paymentStatus = self::PAYMENT_UNPAID;
 
     #[ORM\Column(length: 30, nullable: true)]
-    #[Groups(['exhibitor:read', 'exhibitor:list', 'exhibitor:update'])]
+    #[Groups(['exhibitor:read', 'exhibitor:list', 'exhibitor:update', 'exhibitor:public'])]
     private ?string $boothNumber = null;
 
     #[ORM\Column(nullable: true)]
@@ -153,11 +158,11 @@ class Exhibitor
     private ?\DateTime $contractSignedOn = null;
 
     #[ORM\Column(length: 500, nullable: true)]
-    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:update'])]
+    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:update', 'exhibitor:public'])]
     private ?string $logoUrl = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
-    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:update'])]
+    #[Groups(['exhibitor:create', 'exhibitor:read', 'exhibitor:update', 'exhibitor:public'])]
     private ?string $description = null;
 
     #[ORM\Column]

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Dear {{ exhibitor.contactName }},</p>
+
+    <p>Thank you for confirming <strong>{{ exhibitor.organization }}</strong> as
+    {% if exhibitor.packageTier == 'sponsor' %}a sponsor
+    {% elseif exhibitor.packageTier == 'partner' %}a partner
+    {% else %}an exhibitor{% endif %}
+    at the Makati Halal Expo 2026. We're delighted to have you on board.</p>
+
+    <p><strong>Your participation details:</strong></p>
+    <ul>
+        <li><strong>Organization:</strong> {{ exhibitor.organization }}</li>
+        <li><strong>Category:</strong> {{ exhibitor.category|capitalize }}</li>
+        <li><strong>Package:</strong> {{ exhibitor.packageTier|capitalize }}</li>
+        <li><strong>Booth number:</strong> {{ exhibitor.boothNumber ?? 'To be assigned' }}</li>
+        <li><strong>Contract signed on:</strong> {{ exhibitor.contractSignedOn ? exhibitor.contractSignedOn|date('F j, Y') : 'Pending — please sign and return' }}</li>
+    </ul>
+
+    <p><strong>Next steps:</strong></p>
+    <ol>
+        <li>Sign and return your exhibitor contract (if not yet done).</li>
+        <li>Settle your participation fee per the attached invoice reference.</li>
+        <li>Send your company logo (PNG or SVG, min 500px wide) for the event website and signage.</li>
+        <li>Review the exhibitor manual for setup times, booth specifications, and on-site logistics.</li>
+    </ol>
+
+    <p><strong>Key dates:</strong></p>
+    <ul>
+        <li>Setup day: <em>[add date]</em></li>
+        <li>Event days: <em>[add date range]</em></li>
+        <li>Teardown: <em>[add date]</em></li>
+    </ul>
+
+    <p>If you have any questions, reply to this email or contact us at hello@makatihalalexpo.ph.</p>
+
+    <p>Warm regards,<br>
+    The Makati Halal Expo Team</p>
+</body>
+</html>

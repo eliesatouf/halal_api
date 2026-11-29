@@ -1,51 +1,51 @@
 <?php
-// src/Service/MessageGenerator.php
+// src/Service/EmailService.php
+
 namespace App\Service;
 
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class EmailService
 {
-  private $mailer;
-  private $settingsService;
+    public function __construct(
+        private MailerInterface $mailer,
+        private SettingsService $settingsService,
+    ) {}
 
-  public function __construct(MailerInterface $mailer, SettingsService $settingsService)
-  {
-    $this->mailer = $mailer;
-    $this->settingsService = $settingsService;
-  }
+    public function sendMail(
+            string $mailTo,
+            string $subject,
+            string $template,
+            array $context = []
+        ): void {
+        $contactEmail   = $this->settingsService->get('CONTACT_EMAIL');
+        $contactCCEmail = $this->settingsService->get('CONTACT_CC_EMAIL');
 
-  public function sendMail($mailTo, $serviceName, $body, $date, $time): string
-  {
+        if (!$contactEmail) {
+            throw new \RuntimeException('Missing CONTACT_EMAIL setting');
+        }
 
-    $contactEmail = $this->settingsService->get('CONTACT_EMAIL');
-    $contactCCEmail = $this->settingsService->get('CONTACT_CC_EMAIL');
+        if (!$mailTo) {
+            throw new \InvalidArgumentException('Missing recipient email');
+        }
 
-    $units = '';
-    $email = (new TemplatedEmail())
-      ->from($contactEmail)
-      ->to($contactEmail)
-      ->subject("Inquery $serviceName")
-      ->html($body);
+        $email = (new TemplatedEmail())
+            ->from($contactEmail)
+            ->to($mailTo)
+            ->subject($subject)
+            ->htmlTemplate($template)
+            ->context($context);
 
-    if($contactCCEmail)
-    {
-      $email->cc($contactCCEmail);
+        if ($contactCCEmail && $contactCCEmail !== $mailTo) {
+            $email->cc($contactCCEmail);
+        }
+
+        $email->getHeaders()
+            ->addTextHeader('X-Auto-Response-Suppress', 'OOF, DR, RN, NRN, AutoReply');
+
+        $this->mailer->send($email);
     }
-
-    $email->getHeaders()
-      ->addTextHeader('X-Auto-Response-Suppress', 'OOF, DR, RN, NRN, AutoReply');
-
-    $res = 1;
-    try {
-      $this->mailer->send($email);
-    } catch (TransportExceptionInterface $e) {
-      if ($e)
-        $res = $e;
-    }
-    return $res;
-  }
 }

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Dear {{ partner.contactName }},</p>
+
+    <p>Thank you for confirming <strong>{{ partner.organization }}</strong> as a
+    {{ partner.tier == 'strategic' ? 'strategic' : 'supporting' }}
+    partner of the Makati Halal Expo 2026. Your support helps us build a more inclusive
+    Halal marketplace for the Philippines and the region.</p>
+
+    <p><strong>Your partnership details:</strong></p>
+    <ul>
+        <li><strong>Organization:</strong> {{ partner.organization }}</li>
+        <li><strong>Type:</strong> {{ partner.type|capitalize }}</li>
+        <li><strong>Tier:</strong> {{ partner.tier|capitalize }}</li>
+        {% if partner.benefits %}
+        <li><strong>Benefits:</strong>
+            <ul>
+                {% for benefit in partner.benefits %}
+                    <li>{{ benefit }}</li>
+                {% endfor %}
+            </ul>
+        </li>
+        {% endif %}
+        <li><strong>Logo display permission:</strong>
+            {{ partner.logoPermission ? 'Granted' : 'Pending — please confirm' }}
+        </li>
+    </ul>
+
+    <p><strong>Next steps:</strong></p>
+    <ol>
+        <li>
+            {% if partner.logoPermission %}
+                Your logo will be displayed on the event website and marketing materials. Thank you for granting permission.
+            {% else %}
+                Please confirm whether we may display your organization's logo on the event website and marketing materials by replying to this email.
+            {% endif %}
+        </li>
+        <li>Review the partnership benefits and let us know which activation opportunities interest you.</li>
+        <li>Share a high-resolution logo (PNG or SVG, min 500px wide) if not yet provided.</li>
+    </ol>
+
+    <p><strong>Key dates:</strong></p>
+    <ul>
+        <li>Event days: <em>[add date range]</em></li>
+    </ul>
+
+    <p>If you have any questions, reply to this email or contact us at hello@makatihalalexpo.ph.</p>
+
+    <p>Warm regards,<br>
+    The Makati Halal Expo Team</p>
+</body>
+</html>
