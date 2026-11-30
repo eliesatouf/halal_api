@@ -36,7 +36,7 @@ class InquiryNotificationSubscriber
             $this->emailService->sendMail(
                 $inquiry->getEmail(),
                 'We received your inquiry — Makati Halal Expo 2026',
-                'emails/inquiry_acknowledgement.html.twig',
+                'email/inquiry_acknowledgement.html.twig',
                 ['inquiry' => $inquiry]
             );
         } catch (\Throwable $e) {

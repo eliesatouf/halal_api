@@ -35,6 +35,7 @@ class InitializeSettingsCommand extends Command
         'PASSWORD_RESET',
         'MAILER_FROM_NAME',
         'SHARED_FOLDER',
+        'ADMIN_NOTIFICATION_EMAIL', 
     ];
 
     public function __construct(

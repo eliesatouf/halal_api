@@ -77,7 +77,7 @@ class AssignmentNotificationSubscriber implements EventSubscriberInterface
             $this->emailService->sendMail(
                 $staff->getEmail(),
                 "New inquiry assigned: {$inquiry->getName()}",
-                'emails/assignment_notification.html.twig',
+                'email/assignment_notification.html.twig',
                 ['inquiry' => $inquiry, 'staff' => $staff]
             );
         } catch (\Throwable $e) {
@@ -95,7 +95,7 @@ class AssignmentNotificationSubscriber implements EventSubscriberInterface
             $this->emailService->sendMail(
                 $inquiry->getEmail(),
                 'Great news — your Makati Halal Expo inquiry is confirmed',
-                'emails/inquiry_won.html.twig',
+                'email/inquiry_won.html.twig',
                 ['inquiry' => $inquiry]
             );
         } catch (\Throwable $e) {
