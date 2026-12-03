@@ -25,7 +25,6 @@ use App\State\ConvertInquiryToPartnerProcessor;
             uriTemplate: '/public/inquiries',
             denormalizationContext: ['groups' => ['inquiry:create']],
             normalizationContext: ['groups' => ['inquiry:read']],
-            security: 'true',
             validationContext: ['groups' => ['inquiry:create']],
         ),
         // Admin list — filterable

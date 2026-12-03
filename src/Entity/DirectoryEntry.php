@@ -23,7 +23,6 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(
             uriTemplate: '/public/directory',
             normalizationContext: ['groups' => ['directory:public']],
-            security: 'true',
         ),
         // Public detail
         new Get(

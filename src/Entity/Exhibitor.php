@@ -21,11 +21,11 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(
             uriTemplate: '/public/exhibitors',
             normalizationContext: ['groups' => ['exhibitor:public']],
-            security: 'true',
         ),
-        new GetCollection(
-            normalizationContext: ['groups' => ['exhibitor:list', 'user:list']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+        new Get(
+            uriTemplate: '/public/directory/{id}',
+            normalizationContext: ['groups' => ['directory:public']],
+            // security: removed
         ),
         new Get(
             normalizationContext: ['groups' => ['exhibitor:read', 'user:list']],
