@@ -23,8 +23,8 @@ api_platform:
             shared_max_age: 0
             vary: ['Content-Type', 'Authorization', 'Origin']
             private: true
-        jsonld_context:
-            url: 'context/asset-register.json'
+        # jsonld_context:
+        #     url: 'context/asset-register.json'
         pagination_enabled: false
         normalization_context:
             enable_max_depth: true
