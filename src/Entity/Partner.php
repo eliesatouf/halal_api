@@ -22,7 +22,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(
             uriTemplate: '/public/partners',
             normalizationContext: ['groups' => ['partner:public']],
-            security: 'true',
+            security: 'is_granted("PUBLIC_ACCESS")',
         ),
         // Admin list — all partners
         new GetCollection(
