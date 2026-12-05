@@ -18,19 +18,24 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
+        // Public listing — no auth, only confirmed exhibitors
         new GetCollection(
             uriTemplate: '/public/exhibitors',
             normalizationContext: ['groups' => ['exhibitor:public']],
         ),
-        new Get(
-            uriTemplate: '/public/directory/{id}',
-            normalizationContext: ['groups' => ['directory:public']],
-            // security: removed
+        // Admin list — all exhibitors
+        new GetCollection(
+            uriTemplate: '/exhibitors',
+            normalizationContext: ['groups' => ['exhibitor:list', 'user:list']],
+            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
         ),
         new Get(
+            // uriTemplate: '/public/exhibitor/{id}',
+            // normalizationContext: ['groups' => ['exhibitor:public', 'user:list']],
             normalizationContext: ['groups' => ['exhibitor:read', 'user:list']],
             security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
         ),
+        
         new Post(
             denormalizationContext: ['groups' => ['exhibitor:create']],
             normalizationContext: ['groups' => ['exhibitor:read']],

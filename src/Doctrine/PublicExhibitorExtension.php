@@ -23,17 +23,17 @@ class PublicExhibitorExtension implements QueryCollectionExtensionInterface
         }
 
         // Only apply to the public listing
-        $uriTemplate = $operation?->getUriTemplate() ?? '';
-        if (!str_contains($uriTemplate, '/public/exhibitors')) {
-            return;
+        if ($operation?->getName() !== 'api_exhibitors_get_collection_public') {
+            // Fallback: match by uriTemplate
+            $uriTemplate = $operation?->getUriTemplate() ?? '';
+            if (!str_contains($uriTemplate, '/public/exhibitors')) {
+                return;
+            }
         }
 
         $alias = $queryBuilder->getRootAliases()[0];
-        $queryBuilder
-            ->andWhere("$alias.status IN (:public_exhibitor_statuses)")
-            ->setParameter('public_exhibitor_statuses', [
-                Exhibitor::STATUS_CONFIRMED,
-                Exhibitor::STATUS_PAID,
-            ]);
+        $queryBuilder->andWhere("$alias.status = :public_exhibitor_status")
+            ->setParameter('public_exhibitor_status', Exhibitor::STATUS_CONFIRMED);
+
     }
 }
