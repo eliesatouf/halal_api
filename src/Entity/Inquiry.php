@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
@@ -17,6 +18,8 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use App\State\ConvertInquiryToExhibitorProcessor;
 use App\State\ConvertInquiryToPartnerProcessor;
+use ApiPlatform\Doctrine\Orm\Filter\BooleanFilter;
+
 
 #[ApiResource(
     operations: [
@@ -62,6 +65,19 @@ use App\State\ConvertInquiryToPartnerProcessor;
             normalizationContext: ['groups' => ['partner:read']],
             security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")',
         ),
+        new Post(
+            uriTemplate: '/inquiries/{id}/restore',
+            input: false,
+            processor: \App\State\InquiryRestoreProcessor::class,
+            normalizationContext: ['groups' => ['inquiry:read']],
+            security: 'is_granted("ROLE_ADMIN")',
+        ),
+        new Delete(
+            uriTemplate: '/inquiries/{id}',
+            processor: \App\State\InquirySoftDeleteProcessor::class,
+            security: 'is_granted("ROLE_ADMIN")'
+        ),
+
     ]
 )]
 
@@ -167,6 +183,11 @@ class Inquiry
     #[Groups(['inquiry:read'])]
     private ?\DateTime $updatedOn = null;
 
+    #[ORM\Column(nullable: true)]
+    #[Groups(['inquiry:read', 'inquiry:list'])]
+    private ?\DateTime $deletedAt = null;
+
+
     #[ORM\PrePersist]
     public function setCreatedOnValue(): void
     {
@@ -223,4 +244,20 @@ class Inquiry
 
     public function getUpdatedOn(): ?\DateTime { return $this->updatedOn; }
     public function setUpdatedOn(?\DateTime $updatedOn): static { $this->updatedOn = $updatedOn; return $this; }
+
+    public function getDeletedAt(): ?\DateTime { return $this->deletedAt; }
+    public function setDeletedAt(?\DateTime $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }
+
+    public function isDeleted(): bool { return $this->deletedAt !== null; }
+
+    public function softDelete(): static {
+        $this->deletedAt = new \DateTime();
+        return $this;
+    }
+
+    public function restore(): static {
+        $this->deletedAt = null;
+        return $this;
+    }
+
 }
