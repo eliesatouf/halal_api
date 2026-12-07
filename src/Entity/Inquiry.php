@@ -84,11 +84,11 @@ use ApiPlatform\Doctrine\Orm\Filter\BooleanFilter;
 #[ApiFilter(SearchFilter::class, properties: [
     'status' => 'exact',
     'type' => 'exact',
-    'email' => 'partial',
+    'email' => 'partial',       
     'name' => 'partial',
     'organization' => 'partial',
 ])]
-#[ApiFilter(DateFilter::class, properties: ['createdOn'])]
+#[ApiFilter(DateFilter::class, properties: ['createdOn','deletedAt'])]
 
 #[ORM\Entity(repositoryClass: InquiryRepository::class)]
 #[ORM\HasLifecycleCallbacks]

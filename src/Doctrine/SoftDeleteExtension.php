@@ -27,13 +27,20 @@ class SoftDeleteExtension implements QueryCollectionExtensionInterface, QueryIte
         }
 
         $request = $this->requestStack->getCurrentRequest();
-        $includeDeleted = $request?->query->getBoolean('deleted', false) ?? false;
-        if ($includeDeleted) {
-            return;
-        }
-
         $alias = $queryBuilder->getRootAliases()[0];
-        $queryBuilder->andWhere("$alias.deletedAt IS NULL");
+
+        $deleted = $request?->query->get('deleted');
+
+        if ($deleted === 'true' || $deleted === '1') {
+            // Show ONLY deleted
+            $queryBuilder->andWhere("$alias.deletedAt IS NOT NULL");
+        } elseif ($deleted === 'all') {
+            // Show ALL (deleted + non-deleted) — for admin auditing
+            // No filter
+        } else {
+            // Default: hide deleted
+            $queryBuilder->andWhere("$alias.deletedAt IS NULL");
+        }
     }
 
     public function applyToItem(
