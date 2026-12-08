@@ -54,7 +54,7 @@ class UploadFileService
         $isVideo = str_starts_with($mimeType, 'video/');
 
         // Validate file type
-        $allowedImageTypes = ['jpg', 'png', 'jpeg', 'gif','avif', 'webp', 'bmp'];
+        $allowedImageTypes = ['jpg', 'png', 'jpeg', 'gif','avif', 'webp', 'bmp','svg'];
         $allowedVideoTypes = ['mp4', 'mov', 'avi', 'mkv', 'webm'];
         $fileExtension = strtolower($file->guessExtension());
 
