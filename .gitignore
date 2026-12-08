@@ -22,3 +22,4 @@ public/shared/
 mercure
 
 /config/packages/doctrine.yaml
+/public/shared
