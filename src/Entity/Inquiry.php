@@ -126,6 +126,7 @@ class Inquiry
     #[Assert\NotBlank(groups: ['inquiry:create'])]
     #[Assert\Email(mode: 'strict', groups: ['inquiry:create'])]
     #[Assert\Length(max: 255, groups: ['inquiry:create'])]
+    #[\App\Validator\Constraint\HasMxRecord(groups: ['inquiry:create'])]
     private ?string $email = null;
 
     #[ORM\Column(length: 255, nullable: true)]
