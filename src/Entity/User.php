@@ -179,6 +179,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read','user:write','user:list'])]
     private ?string $avatar = null;
 
+    #[Groups(['user:write'])]
+    private ?string $newPassword = null;
+
+    public function getNewPassword(): ?string { return $this->newPassword; }
+    public function setNewPassword(?string $newPassword): static { $this->newPassword = $newPassword; return $this; }
+
+
     public function getGoogleId(): ?string
     {
         return $this->googleId;

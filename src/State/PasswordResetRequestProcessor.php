@@ -51,7 +51,12 @@ final class PasswordResetRequestProcessor implements ProcessorInterface
                 throw new \RuntimeException('FRONTEND_URL setting is missing');
             }
 
-            $resetUrl = rtrim($frontendUrl, '/') . '/reset-password?token=' . $data->getToken();
+            // Route staff/admin users to the admin reset page; public users to the public one
+            $isStaff = in_array('ROLE_STAFF', $user->getRoles(), true)
+                    || in_array('ROLE_ADMIN', $user->getRoles(), true);
+            $resetPath = $isStaff ? '/admin/reset-password' : '/reset-password';
+            $resetUrl = rtrim($frontendUrl, '/') . $resetPath . '?token=' . $data->getToken();
+            
             $appName = $this->settingsService->get('APP_NAME') ?? 'Makati Halal Expo 2026';
 
             $this->emailService->sendMail(
