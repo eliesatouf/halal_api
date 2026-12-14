@@ -37,13 +37,13 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['partner:create']],
             normalizationContext: ['groups' => ['partner:read']],
             validationContext: ['groups' => ['partner:create']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+            security: 'is_granted("ROLE_ADMIN")'
         ),
         new Patch(
             denormalizationContext: ['groups' => ['partner:update']],
             normalizationContext: ['groups' => ['partner:read', 'user:list']],
             validationContext: ['groups' => ['partner:update']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+            security: 'is_granted("ROLE_ADMIN")'
         ),
     ]
 )]

@@ -46,14 +46,14 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['directory:create']],
             normalizationContext: ['groups' => ['directory:read']],
             validationContext: ['groups' => ['directory:create']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+            security: 'is_granted("ROLE_ADMIN")'
         ),
         new Patch(
             uriTemplate: '/directory/{id}',
             denormalizationContext: ['groups' => ['directory:update']],
             normalizationContext: ['groups' => ['directory:read']],
             validationContext: ['groups' => ['directory:update']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+            security: 'is_granted("ROLE_ADMIN")'
         ),
         new Delete(
             uriTemplate: '/directory/{id}',

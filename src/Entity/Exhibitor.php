@@ -40,13 +40,13 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['exhibitor:create']],
             normalizationContext: ['groups' => ['exhibitor:read']],
             validationContext: ['groups' => ['exhibitor:create']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+            security: 'is_granted("ROLE_ADMIN")'
         ),
         new Patch(
             denormalizationContext: ['groups' => ['exhibitor:update']],
             normalizationContext: ['groups' => ['exhibitor:read', 'user:list']],
             validationContext: ['groups' => ['exhibitor:update']],
-            security: 'is_granted("ROLE_ADMIN") or is_granted("ROLE_STAFF")'
+            security: 'is_granted("ROLE_ADMIN")'
         ),
     ]
 )]
