@@ -74,12 +74,16 @@ class HomepageBlock
     public const SECTION_PILLAR    = 'pillar';
     public const SECTION_COMPONENT = 'component';
     public const SECTION_CTA       = 'cta';
+    public const SECTION_PILLARS_HEADING    = 'pillars_heading';
+    public const SECTION_COMPONENTS_HEADING = 'components_heading';
 
     public const SECTIONS = [
         self::SECTION_HERO,
         self::SECTION_PILLAR,
         self::SECTION_COMPONENT,
         self::SECTION_CTA,
+        self::SECTION_PILLARS_HEADING,
+        self::SECTION_COMPONENTS_HEADING,
     ];
 
     #[ORM\Id]

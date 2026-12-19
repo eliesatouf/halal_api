@@ -65,5 +65,10 @@ services:
         tags:
             - { name: api_platform.doctrine.orm.query_extension.collection, priority: 9 }
 
+    App\Doctrine\PublicNewsExtension:
+        tags:
+            - { name: api_platform.doctrine.orm.query_extension.collection, priority: 9 }
+            - { name: api_platform.doctrine.orm.query_extension.item, priority: 9 }
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

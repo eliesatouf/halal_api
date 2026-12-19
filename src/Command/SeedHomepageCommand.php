@@ -213,16 +213,21 @@ class SeedHomepageCommand extends Command
                 'ctaHref' => '/program#b2b',
                 'sortOrder' => 8,
             ],
-
-            // ---- CTA BAND (1 block) ----
+            // ---- PILLARS HEADING (1 block) ----
             [
-                'section' => HomepageBlock::SECTION_CTA,
-                'title' => 'Be part of Halal for All.',
-                'subtitle' => "Whether you're visiting, exhibiting, or partnering — there's a place for you.",
-                'ctaLabel' => 'Plan Your Visit',
-                'ctaHref' => '/visit',
-                'cta2Label' => 'Exhibit With Us',
-                'cta2Href' => '/exhibit',
+                'section' => HomepageBlock::SECTION_PILLARS_HEADING,
+                'title' => 'Halal is for Muslims. Its benefits are for everyone.',
+                'subtitle' => 'Halal represents cleanliness, safety, quality, integrity, and trust — values that appeal to all. The expo breaks the niche and mainstreams the market.',
+                'ctaLabel' => 'What is Halal for All?',
+                'sortOrder' => 0,
+            ],
+
+            // ---- COMPONENTS HEADING (1 block) ----
+            [
+                'section' => HomepageBlock::SECTION_COMPONENTS_HEADING,
+                'title' => 'Eight experiences. One marketplace.',
+                'subtitle' => null,
+                'ctaLabel' => 'What to expect',
                 'sortOrder' => 0,
             ],
         ];
